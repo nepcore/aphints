@@ -1,0 +1,7 @@
+{
+  "dbHost": "localhost",
+  "dbPort": 5432,
+  "dbUser": "aphints",
+  "dbPass": "MySuperSecretP455w0rd!!",
+  "dbName": "aphints"
+}

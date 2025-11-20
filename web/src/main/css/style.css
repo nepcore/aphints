@@ -1,0 +1,385 @@
+:root {
+  --border-radius: 8px;
+  --primary: #b26ee9;
+  --background: #242424;
+  --text: rgba(255, 255, 255, 0.87);
+
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-size: 16px;
+
+  color-scheme: light dark;
+  color: var(--text);
+  background-color: var(--background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 2rem;
+}
+
+.color-player {
+  color: #ee00ee;
+  font-weight: bold;
+}
+.color-locaction {
+  color: #03ec78;
+  font-weight: bold;
+}
+.color-item.useful {
+  color: #af99ef;
+  font-weight: bold;
+}
+.color-item.filler {
+  color: #00eeee;
+  font-weight: bold;
+}
+.color-item.trap {
+  color: #f07c6f;
+  font-weight: bold;
+}
+
+.available-hints {
+  text-align: start;
+  padding-right: 1rem;
+}
+.available-hints :first-child {
+  margin-right: .125rem;
+}
+.hints-left-0 {
+  color: #f07c6f;
+  font-weight: bold;
+}
+
+#app {
+  margin: 0 auto;
+  text-align: center;
+}
+
+button {
+  border-radius: var(--border-radius);
+  border: 2px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  color: var(--text);
+  transition: border-color 0.25s, opacity .2s ease-in-out;
+}
+button:hover {
+  border-color: var(--primary);
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+button[disabled] {
+  pointer-events: none;
+  opacity: .5;
+}
+
+.btn-undo {
+  border-left-color: #f07c6f;
+  border-right-color: #f07c6f;
+}
+
+.overlay-wrapper {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #00000088;
+}
+.overlay-wrapper.full {
+  position: fixed;
+}
+.overlay-wrapper.element {
+  position: absolute;
+}
+
+.overlay {
+  position: relative;
+  width: fit-content;
+  color: var(--text);
+  background-color: var(--background);
+  border-radius: var(--border-radius);
+  padding: 1em;
+}
+
+.overlay .actions button + button {
+  margin-left: 1rem;
+}
+
+.puzzle {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  justify-content: center;
+}
+
+.board {
+  max-width: 95vh;
+  width: 95vw;
+  aspect-ratio: 1;
+}
+
+.board-companion {
+  display: flex;
+  padding: 1rem;
+  flex-direction: column;
+  width: 250px;
+  background-color: #333;
+}
+
+.lives {
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+  padding-right: 1rem;
+}
+
+.heart-container {
+  min-height: 1.5em;
+}
+.heart-container span {
+  overflow: hidden;
+}
+
+.spacer {
+  padding-top: 1.5rem;
+}
+
+.loader-wrapper{
+  width: 5em;
+  height: 5em;
+  margin: 1.5em auto 0;
+}
+.loader {
+  position: relative;
+  left: 2em;
+  color: var(--text);
+  background: var(--text);
+  width: 1em;
+  height: 3.5em;
+  animation: grow 1.25s infinite ease-in-out;
+  animation-delay: -0.2s;
+  border-radius: 4px;
+}
+.loader:before,
+.loader:after {
+  content: '';
+  position: absolute;
+  background: var(--text);
+  top: 0;
+  left: 2em;
+  width: 1em;
+  height: 3.5em;
+  animation: grow 1.25s infinite ease-in-out;
+  border-radius: 4px;
+}
+.loader:before {
+  left: -2em;
+  animation-delay: -0.4s;
+}
+@keyframes grow {
+  0%, 85%, 100% {
+    height: 3.5em;
+    box-shadow: 0 0;
+  }
+  42.5% {
+    height: 5em;
+    box-shadow: 0 -1.5em;
+  }
+}
+
+.connect {
+  display: flex;
+}
+.connect .form {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  width: 30vw;
+  padding: 2rem;
+}
+.connect .remembered {
+  padding: 2rem;
+  min-width: 320px;
+  width: 30vw;
+}
+.connect .remembered-connection {
+  display: flex;
+  text-align: start;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+.connect .remembered-connection:hover span div:first-child {
+  text-decoration: underline !important;
+}
+.connect .remembered-connection button {
+  padding: unset;
+  margin: auto 1rem;
+  height: 2rem;
+  width: 2rem;
+  border-radius: 50%;
+  color: var(--text);
+}
+.connect .remembered-connection button svg {
+  height: 50%;
+  position: relative;
+  top: 1px;
+}
+
+.input-field {
+  position: relative;
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  flex-direction: row;
+  border: 1px solid var(--text);
+  border-radius: var(--border-radius);
+  outline: 2px solid transparent;
+  width: 100%;
+  transition: all 0.2s ease-in-out;
+  text-align: start;
+}
+.input-field label {
+  position: absolute;
+  background-color: var(--background);
+  padding: 0 .35rem;
+  top: -0.35rem;
+  left: 0.4rem;
+  font-size: 1rem;
+  margin: 1rem 0;
+  pointer-events: none;
+  transition: all 0.1s ease-in-out;
+  color: var(--text);
+}
+.input-field input {
+  background-color: transparent;
+  flex-grow: 1;
+  box-sizing: border-box;
+  padding: .75rem;
+  font-size: 1rem;
+  border: none;
+  outline: none;
+  width: 1px;
+  transition: all 0.1s ease-in-out;
+}
+.input-field input::placeholder {
+  color: transparent;
+}
+.input-field input:focus ~ label, input:not(:placeholder-shown) ~ label {
+  top: -1.75rem;
+  left: 0.4rem;
+  font-size: 0.85rem;
+}
+.input-field input:focus {
+  caret-color: var(--primary);
+}
+.input-field input:focus ~ label {
+  color: var(--primary);
+}
+.input-field:focus-within {
+  border: 1px solid var(--primary);
+  outline: 2px solid var(--primary);
+}
+
+.cm-chessboard .markers .marker.marker-square-primary {
+  fill: blue;
+  opacity: 0.2;
+}
+.cm-chessboard .markers .marker.marker-square-danger {
+  fill: red;
+  opacity: 0.2;
+}
+.cm-chessboard .markers .marker.marker-square {
+  opacity: 0.1.5 !important;
+}
+
+@media (max-aspect-ratio: 1.3) {
+  .puzzle {
+    flex-direction: column;
+  }
+
+  .board {
+    max-width: 85vh;
+    width: 85vw;
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+
+  .board-companion {
+    flex-direction: row;
+    padding: 1rem;
+    margin: 0 auto;
+    width: 100%;
+    max-width: calc(min(85vw, 85vh) - 2rem);
+    height: unset;
+  }
+
+  .board-companion button {
+    min-width: 100px;
+  }
+
+  .spacer {
+    flex-grow: 1;
+  }
+  
+  .available-hints {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-aspect-ratio: 0.95) {
+  .board {
+    max-width: 95vh;
+    width: 95vw;
+    aspect-ratio: 1;
+  }
+
+  .board-companion {
+    max-width: calc(min(95vw, 95vh) - 2rem);
+  }
+
+  .connect {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ffffff;
+    --text: #1f0a2b;
+  }
+  button {
+    background-color: #e4e4e4;
+  }
+  .board-companion {
+    background-color: #f4f4f4;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "aphints",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --emptyOutDir",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@raquo/vite-plugin-import-side-effect": "^0.2.0",
+    "@scala-js/vite-plugin-scalajs": "^1.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "archipelago.js": "^2.0.4",
+    "chess.js": "^1.4.0",
+    "cm-chessboard": "^8.11.0"
+  }
+}

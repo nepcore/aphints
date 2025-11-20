@@ -1,0 +1,8 @@
+node_modules
+target
+.bsp
+.metals
+.bloop
+project/metals.sbt
+project/project
+server/config.json
