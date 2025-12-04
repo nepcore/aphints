@@ -16,12 +16,12 @@ import aphints.routes.ChessPuzzleRoutes
 
 object Server:
   def run[F[_]: Async: Random: Files: Network](config: ServerConfig, dbPool: Resource[F, Session[F]]) =
-    for
-      chessPuzzleService <- ChessPuzzleService.impl[F](dbPool)
-      chessPuzzleRoutes = ChessPuzzleRoutes[F](chessPuzzleService)
-      app = Logger.httpApp(true, true)(
+    val chessPuzzleService = ChessPuzzleService.impl[F](dbPool)
+    val chessPuzzleRoutes = ChessPuzzleRoutes[F](chessPuzzleService)
+    val app = Logger.httpApp(true, true)(
         chessPuzzleRoutes.orNotFound
       )
+    for
       _ <- EmberServerBuilder.default[F]
         .withHost(ipv4"0.0.0.0")
         .withPort(port"8083")

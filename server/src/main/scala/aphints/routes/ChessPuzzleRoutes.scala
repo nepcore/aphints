@@ -18,5 +18,14 @@ object ChessPuzzleRoutes:
             err.printStackTrace()
             err
           }
-          res <- puzzle.map(Ok(_)).getOrElse(LoopDetected())
+          res <- Ok(puzzle)
+        yield res
+      case GET -> Root / "api" / "chessPuzzle" / "randomWithRating" / IntVar(min) / IntVar(max) =>
+        for
+          puzzle <- svc.randomPuzzleWithRating(min, max).adaptErr { err =>
+            println(s"error: ${err.getMessage()}: ${err.getCause()}")
+            err.printStackTrace()
+            err
+          }
+          res <- Ok(puzzle)
         yield res

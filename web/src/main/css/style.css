@@ -1,4 +1,4 @@
-:root {
+body {
   --border-radius: 8px;
   --primary: #b26ee9;
   --background: #242424;
@@ -85,6 +85,7 @@ button {
   cursor: pointer;
   color: var(--text);
   transition: border-color 0.25s, opacity .2s ease-in-out;
+  margin-top: .5rem;
 }
 button:hover {
   border-color: var(--primary);
@@ -133,7 +134,7 @@ button[disabled] {
   margin-left: 1rem;
 }
 
-.puzzle {
+.puzzle, .settings {
   position: relative;
   display: flex;
   width: fit-content;
@@ -239,18 +240,26 @@ button[disabled] {
 .connect .remembered-connection:hover span div:first-child {
   text-decoration: underline !important;
 }
-.connect .remembered-connection button {
+button.icon {
   padding: unset;
-  margin: auto 1rem;
   height: 2rem;
   width: 2rem;
   border-radius: 50%;
   color: var(--text);
+  margin: .5rem;
 }
-.connect .remembered-connection button svg {
-  height: 50%;
+button.icon svg {
+  height: 80%;
   position: relative;
-  top: 1px;
+  vertical-align: -20%;
+}
+
+.connect .remembered-connection button.icon {
+  margin: auto 1rem;
+}
+.connect .remembered-connection button.icon svg {
+  height: 66%;
+  vertical-align: -15%;
 }
 
 .input-field {
@@ -287,6 +296,7 @@ button[disabled] {
   outline: none;
   width: 1px;
   transition: all 0.1s ease-in-out;
+  color: var(--text);
 }
 .input-field input::placeholder {
   color: transparent;
@@ -320,7 +330,7 @@ button[disabled] {
 }
 
 @media (max-aspect-ratio: 1.3) {
-  .puzzle {
+  .puzzle, .settings {
     flex-direction: column;
   }
 
@@ -365,6 +375,10 @@ button[disabled] {
     max-width: calc(min(95vw, 95vh) - 2rem);
   }
 
+  .settings .board-companion {
+    flex-direction: column;
+  }
+
   .connect {
     flex-direction: column;
     align-items: center;
@@ -372,14 +386,25 @@ button[disabled] {
 }
 
 @media (prefers-color-scheme: light) {
-  :root {
+  body:not(.dark) {
     --background: #ffffff;
     --text: #1f0a2b;
   }
-  button {
+  body:not(.dark) button {
     background-color: #e4e4e4;
   }
-  .board-companion {
+  body:not(.dark) .board-companion {
     background-color: #f4f4f4;
   }
+}
+
+body.light {
+  --background: #ffffff;
+  --text: #1f0a2b;
+}
+body.light button {
+  background-color: #e4e4e4;
+}
+body.light .board-companion {
+  background-color: #f4f4f4;
 }

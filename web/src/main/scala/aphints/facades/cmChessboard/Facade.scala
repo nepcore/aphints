@@ -154,14 +154,21 @@ final class ChessboardStyle(
   val animationDuration: Double = 300
 ) extends js.Object
 
-@js.native @JSImport("cm-chessboard/assets/pieces/standard.svg", JSImport.Default)
+@js.native @JSImport("cm-chessboard/assets/pieces/standard.svg?no-inline", JSImport.Default)
 val standardPieces: String = js.native
-@js.native @JSImport("cm-chessboard/assets/pieces/staunty.svg", JSImport.Default)
+@js.native @JSImport("cm-chessboard/assets/pieces/staunty.svg?no-inline", JSImport.Default)
 val stauntyPieces: String = js.native
 
 object PieceSprites:
   def standard = standardPieces
   def staunty = stauntyPieces
+  def alfarishy = "/pieces/alfarishy.svg"
+  def alpha = "/pieces/alpha.svg"
+  def ansuz = "/pieces/ansuz.svg"
+  def caliente = "/pieces/caliente.svg"
+  def cardinal = "/pieces/cardinal.svg"
+  def libra = "/pieces/libra.svg"
+  def xkcd = "/pieces/xkcd.svg"
 
 final class ChessboardPieces(
   val tileSize: Double = 40,
@@ -178,7 +185,7 @@ trait ChessboardExtensionClass extends js.Object
 @js.native @JSImport("cm-chessboard/src/extensions/arrows/Arrows.js", "Arrows")
 object Arrows extends ChessboardExtensionClass
 
-@js.native @JSImport("cm-chessboard/assets/extensions/arrows/arrows.svg", JSImport.Default)
+@js.native @JSImport("cm-chessboard/assets/extensions/arrows/arrows.svg?no-inline", JSImport.Default)
 val arrows: String = js.native
 
 final class ArrowsOptions(
@@ -210,7 +217,7 @@ object ArrowExtension:
 @js.native @JSImport("cm-chessboard/src/extensions/markers/Markers.js", "Markers")
 object Markers extends ChessboardExtensionClass
 
-@js.native @JSImport("cm-chessboard/assets/extensions/markers/markers.svg", JSImport.Default)
+@js.native @JSImport("cm-chessboard/assets/extensions/markers/markers.svg?no-inline", JSImport.Default)
 val markers: String = js.native
 
 final class MarkersOptions(

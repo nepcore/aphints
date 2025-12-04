@@ -4,23 +4,13 @@ Just looking to play? All of this is already up and running for you to use [over
 
 ⚠️ This project is still under development, while the core functionality is already present and should work fine there are currently no settings for things like chess puzzle difficulty or what hints may be given.
 
-## Planed changes
+## Planned changes
 
 The following outlines some of the changes I have planned, though it's likely not exhaustive. If there's anything not mentioned here that you'd like to see feel free to leave an [issue](https://github.com/nepcore/aphints/issues). If you want to help out pull request are always appreciated, though I'd recommend reaching out especially when working on something from the list below simply to avoid any unnecessary cases of multiple people working on the same thing and someones work going to waste.
 
 ### Archipelago Socket
 
 Currently an unexpected websocket failure just pops up an alert window informing of the event, no further handling or attempt at reconnection is made. This should of course be handled by trying to reconnect to the Archipelago server.
-
-### Chess Puzzles
-
-Chess puzzles are currently picked completely at random. Players may end up getting puzzles that are almost impossible to fail followed by ones that might feel like titled chess players could struggle to solve.  
-Instead, a player should be able to supply their Elo rating, so puzzles can be picked within a range around that. Since Elo rating somewhat depends on the exact format (as evidenced by popular chess platforms tracking player Elo separately for different categories), a players blitz rating might not be representative of their puzzle skills, so automatic adjustment based on the players performance would be worth at least considering.
-
-### Aesthetic Preferences
-
-People have different aesthetic preferences. For a first iteration I just stuck to default chessboard and pieces as provided by the libraries in use, however both are easily customizable and there is no reason to not let player pick whatever look they like best.  
-Additionally, the client already ships CSS for light and dark modes, but currently exclusively goes by the preference signalled by the browser. Allowing the user to override this is easy to implement, but since there's currently no preferences page I didn't do so yet.
 
 ### Deathlink Integration
 
@@ -87,6 +77,11 @@ create table chess_puzzles(
   opening_tags text,
   primary key(auto_id)
 );
+```
+
+The following index exists on the live instance to speed up some queries, but isn't absolutely necessary:
+```sql
+create index chess_puzzles_rating_index on chess_puzzles(rating);
 ```
 
 The following SQL will load chess puzzles from a CSV file into the table assuming the layout of the [chess puzzle export from Lichess](https://database.lichess.org/#puzzles)

@@ -11,10 +11,13 @@ import aphints.facades.archipelagoJs.{APClient, SocketEvent, Item, ItemEvent, Hi
 import io.circe.parser.decode
 import scala.util.Random
 import scala.concurrent.ExecutionContext
+import com.raquo.airstream.web.WebStorageVar
+import scala.concurrent.Promise
 
 final case class ChessPuzzleView(client: APClient, initItems: List[Item])(using ExecutionContext) extends ViewF[ChessPuzzle]:
   val result = EventBus[Option[ChessPuzzle.Result]]()
   val items = Var(initItems)
+  var playerElo = Option(dom.window.localStorage.getItem("playersPuzzleElo")).flatMap(_.toIntOption).getOrElse(1500)
   var expectedDiscconnect = false
 
   client.socket.on[SocketEvent.ReceivedItems]("receivedItems", { ev =>
@@ -29,7 +32,11 @@ final case class ChessPuzzleView(client: APClient, initItems: List[Item])(using 
   client.socket.on("disconnected", _ => if (!expectedDiscconnect) dom.window.alert("Disconnected..."))
 
   override def title = "Chess Puzzle"
-  def getNewPuzzle() = FetchClient.expect[ChessPuzzle](Request(Method.GET, s"/api/chessPuzzle/random"))
+  def getNewPuzzle() =
+    val window = 50
+    val min = Math.min(3000, playerElo - window)
+    val max = Math.max(400, playerElo + window)
+    FetchClient.expect[ChessPuzzle](Request(Method.GET, s"/api/chessPuzzle/randomWithRating/$min/$max"))
 
   def createHint(bonus: Double) =
     val random = (Random.nextDouble * 100) - bonus
@@ -103,10 +110,6 @@ final case class ChessPuzzleView(client: APClient, initItems: List[Item])(using 
               "Disconnect",
               onClick --> { _ =>
                 expectedDiscconnect = true
-                // dom.window.setTimeout({() =>
-                //   client.socket.disconnect()
-                //   Router.push(Connect())
-                // },10)
                 client.socket.disconnect()
                 Router.push(Connect())
               }
@@ -116,18 +119,36 @@ final case class ChessPuzzleView(client: APClient, initItems: List[Item])(using 
       }
     )
 
-  def start = getNewPuzzle()
+  def start =
+    val p = Promise[Unit]()
+    dom.window.setTimeout(() => p.success(()), 0)
+    p.future.flatMap(_ => getNewPuzzle())
+
+  def updateElo(solved: Boolean, puzzleRating: Int) =
+    val probability = (1d / (1d + Math.pow(10, ((puzzleRating - playerElo) / 400d))))
+    val result = if solved then 1 else 0
+    playerElo = Math.round(playerElo + (50 * (result - probability))).toInt
+    dom.window.localStorage.setItem("playersPuzzleElo", playerElo.toString)
 
   def ready(puzzle: ChessPuzzle) =
     div(
       position := "relative",
-      ChessPuzzleComponent(puzzle, allowHints = true, initialLives = 3, availableHints = items.signal.map(_.length), resultBus = result.writer),
-      child.maybe <-- result.events.map(_.map {
-        case ChessPuzzle.Result(solved = true, usedHints = false, hadErrors = false) => Overlay(OverlayType.full, resultScreen("Perfect Solution!", true, 5))
-        case ChessPuzzle.Result(solved = true, usedHints = false, hadErrors = true) => Overlay(OverlayType.full, resultScreen("Well done!", true, 2.5))
-        case ChessPuzzle.Result(solved = true, usedHints = true, hadErrors = _) => Overlay(OverlayType.full, resultScreen("Nice!", true, 2.5))
-        case ChessPuzzle.Result(solved = false, usedHints = _, hadErrors = _) => Overlay(OverlayType.full, resultScreen("Try again!", false, 0))
-      })
+      ChessPuzzleComponent(
+        puzzle,
+        allowHints = true,
+        initialLives = 3,
+        availableHints = items.signal.map(_.length),
+        resultBus = result.writer
+      ),
+      child.maybe <-- result.events.map(result =>
+        result.foreach(res => updateElo(res.solved, puzzle.rating))
+        result.map {
+          case ChessPuzzle.Result(solved = true, usedHints = false, hadErrors = false) => Overlay(OverlayType.full, resultScreen("Perfect Solution!", true, 5))
+          case ChessPuzzle.Result(solved = true, usedHints = false, hadErrors = true) => Overlay(OverlayType.full, resultScreen("Well done!", true, 2.5))
+          case ChessPuzzle.Result(solved = true, usedHints = true, hadErrors = _) => Overlay(OverlayType.full, resultScreen("Nice!", true, 2.5))
+          case ChessPuzzle.Result(solved = false, usedHints = _, hadErrors = _) => Overlay(OverlayType.full, resultScreen("Try again!", false, 0))
+        }
+      )
     )
 
 // val examplePuzzle =

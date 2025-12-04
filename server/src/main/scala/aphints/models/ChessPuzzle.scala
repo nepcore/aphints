@@ -3,9 +3,12 @@ package aphints.models
 import io.circe.{Encoder, Json}
 import org.http4s.EntityEncoder
 import org.http4s.circe.*
-import skunk.Session
+import skunk.{Decoder, Session}
 import skunk.codec.all.*
 import skunk.implicits.*
+import cats.effect.std.Random
+import cats.MonadThrow
+import cats.syntax.all.*
 
 sealed trait PlayerColor:
   def invert: PlayerColor
@@ -26,25 +29,34 @@ final case class ChessPuzzle(
   val id: String,
   val moves: Vector[String],
   val initialPosition: String,
-  val playerColor: PlayerColor
+  val playerColor: PlayerColor,
+  val rating: Int
 )
 
 object ChessPuzzle:
   given Encoder[ChessPuzzle] = Encoder.derived[ChessPuzzle]
   given ee[F[_]]: EntityEncoder[F, ChessPuzzle] = jsonEncoderOf[F, ChessPuzzle]
 
-  private val getByAutoIdQuery = sql"""
-    select id, moves, fen from chess_puzzles where auto_id = $int8
-  """.query(varchar(10) *: text *: varchar(100)).map { (id, moves, fen) =>
+  private val decoder: Decoder[ChessPuzzle] = (varchar(10) *: text *: varchar(100) *: int4).map { (id, moves, fen, rating) =>
     ChessPuzzle(
       id,
       moves.split(" ").toVector,
       fen,
-      PlayerColor.currentFromFEN(fen).invert
+      PlayerColor.currentFromFEN(fen).invert,
+      rating
     )
   }
-  def getByAutoId[F[_]](db: Session[F], id: Long): F[Option[ChessPuzzle]] =
-    db.option(getByAutoIdQuery)(id)
 
-  private val countQuery = sql"""select count(1) from chess_puzzles""".query(int8)
-  def count[F[_]](db: Session[F]): F[Long] = db.unique(countQuery)
+  private val selectChessPuzzles = sql"""select id, moves, fen, rating from chess_puzzles"""
+
+  private val randomQuery = sql"""
+    $selectChessPuzzles tablesample system (0.5) order by random() limit 1
+  """.query(decoder)
+  def random[F[_]](db: Session[F]): F[ChessPuzzle] =
+    db.unique(randomQuery)
+
+  private val randomByRatingQuery = sql"""
+    $selectChessPuzzles where rating > $int4 and rating < $int4 order by random() limit 1
+  """.query(decoder)
+  def randomByRating[F[_]](db: Session[F], min: Int, max: Int): F[ChessPuzzle] =
+    db.unique(randomByRatingQuery)(min, max)

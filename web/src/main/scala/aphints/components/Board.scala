@@ -17,6 +17,23 @@ final case class Board(playerMove: WriteBus[VerboseMove], orientation: String = 
     new ChessboardOptions(
       position = game.fen,
       orientation = orientation,
+      assetsCache = false,
+      style = ChessboardStyle(
+        cssClass = Option(dom.window.localStorage.getItem("boardStyle")).getOrElse("default"),
+        showCoordinates = dom.window.localStorage.getItem("showCoordinates") != "false",
+        borderType = if dom.window.localStorage.getItem("border") == "frame" then BorderType.frame else BorderType.none,
+        pieces = ChessboardPieces(file = Option(dom.window.localStorage.getItem("pieces")).map {
+          case "staunty" => PieceSprites.staunty
+          case "alfarishy" => PieceSprites.alfarishy
+          case "alpha" => PieceSprites.alpha
+          case "ansuz" => PieceSprites.ansuz
+          case "caliente" => PieceSprites.caliente
+          case "cardinal" => PieceSprites.cardinal
+          case "libra" => PieceSprites.libra
+          case "xkcd" => PieceSprites.xkcd
+          case _ => PieceSprites.standard
+        }.getOrElse(PieceSprites.standard))
+      ),
       extensions = List(
         ChessboardExtension(Arrows, ArrowsOptions()),
         ChessboardExtension(Markers, MarkersOptions(autoMarkers = MarkerType.square)),

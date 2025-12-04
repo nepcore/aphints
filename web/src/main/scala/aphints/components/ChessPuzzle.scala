@@ -8,8 +8,13 @@ import aphints.facades.cmChessboard.{ArrowType, CustomMarkerType}
 import aphints.facades.chessJs.VerboseMove
 import scala.concurrent.ExecutionContext
 
-def ChessPuzzleComponent(puzzle: ChessPuzzle, allowHints: Boolean, initialLives: Int, availableHints: Signal[Int], resultBus: WriteBus[Option[ChessPuzzle.Result]])(using ExecutionContext) =
-  println(s"puzzle id: ${puzzle.id}")
+def ChessPuzzleComponent(
+  puzzle: ChessPuzzle,
+  allowHints: Boolean,
+  initialLives: Int,
+  availableHints: Signal[Int],
+  resultBus: WriteBus[Option[ChessPuzzle.Result]]
+)(using ExecutionContext) =
   val playerMoves = EventBus[VerboseMove]()
   val board = new Board(playerMoves.writer, puzzle.playerColor, puzzle.initialPosition)
   val usedHints = Var(false)
@@ -19,6 +24,7 @@ def ChessPuzzleComponent(puzzle: ChessPuzzle, allowHints: Boolean, initialLives:
   val $hearts = lives.signal.map(lives => (List.fill(lives)("♥️") ++ List.fill(initialLives - lives)("💀")).zipWithIndex)
 
   def emitResult(result: ChessPuzzle.Result) =
+    println(s"puzzle id: ${puzzle.id}")
     dom.window.setTimeout({() => resultBus.onNext(Some(result))}, 500)
   def onPlayerMoved(move: VerboseMove) =
     val i = expectedMove.now()

@@ -6,7 +6,8 @@ final case class ChessPuzzle(
   val id: String,
   val moves: Vector[String],
   val initialPosition: String,
-  val playerColor: String
+  val playerColor: String,
+  val rating: Int
 )
 
 object ChessPuzzle:

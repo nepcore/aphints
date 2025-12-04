@@ -7,22 +7,12 @@ import cats.syntax.all.*
 import skunk.Session
 
 trait ChessPuzzleService[F[_]]:
-  def randomPuzzle(): F[Option[ChessPuzzle]]
+  def randomPuzzle(): F[ChessPuzzle]
+  def randomPuzzleWithRating(min: Int, max: Int): F[ChessPuzzle]
 
 object ChessPuzzleService:
-  def impl[F[_]: MonadCancelThrow: Random](dbPool: Resource[F, Session[F]]): F[ChessPuzzleService[F]] = dbPool.use(ChessPuzzle.count).map { puzzleCount =>
-    new:
-      def randomPuzzle(): F[Option[ChessPuzzle]] = dbPool.use(randomPuzzle(_))
-      private def randomPuzzle(db: Session[F], attempt: Int = 1): F[Option[ChessPuzzle]] =
-        Random[F]
-          .nextLongBounded(puzzleCount)
-          // random is 0 based, postgres ids start at 1
-          .map(_ + 1)
-          .flatMap { id =>
-            ChessPuzzle.getByAutoId(db, id).flatMap {
-              case None if attempt > 10 => MonadCancelThrow[F].pure(None)
-              case None => randomPuzzle(db, attempt + 1)
-              case p => MonadCancelThrow[F].pure(p)
-            }
-          }
-  }
+  def impl[F[_]: MonadCancelThrow: Random](dbPool: Resource[F, Session[F]]): ChessPuzzleService[F] = new:
+    def randomPuzzle(): F[ChessPuzzle] =
+      dbPool.use(ChessPuzzle.random(_))
+    def randomPuzzleWithRating(min: Int, max: Int): F[ChessPuzzle] =
+      dbPool.use(ChessPuzzle.randomByRating(_, min, max))
